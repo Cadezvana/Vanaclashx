@@ -126,6 +126,14 @@ npm run build      # production web build
 
 `npm run audit` must report `All six models built cleanly.`
 
+## Reference sheet
+
+![Roster QA sheet](docs/preview/roster-sheet.png)
+
+Offline CPU-raster QA contact sheet (front / side / back / hero per fighter). It exists to check
+silhouette, proportion and palette only — it ignores transparency, metalness and bloom, so the
+real app is always the reference for material quality.
+
 ## Stage scope
 
 Included: character design, 3D modeling, weapons, materials, presentation and
