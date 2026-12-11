@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanaclashx — Character Roster · 3D Modeling Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">V<span>X</span></div>
+          <div class="brand-text">
+            <h1>VANACLASHX</h1>
+            <p>Character Roster · 3D Modeling Preview</p>
+          </div>
+        </div>
+        <div class="top-meta">
+          <span class="pill"><i class="dot live"></i> 6 fighters · modeled in real-time 3D</span>
+          <span class="pill mono" id="triCount">— tris</span>
+          <span class="pill mono">No gameplay · Modeling only</span>
+        </div>
+      </header>
+
+      <div class="layout">
+        <!-- Roster -->
+        <aside class="panel roster-panel">
+          <div class="panel-head">
+            <h2>Roster</h2>
+            <span class="count">06</span>
+          </div>
+          <p class="panel-sub">Original fighters. Same universe, instant recognition. Click to inspect.</p>
+          <div id="roster" class="roster"></div>
+          <div class="roster-foot">
+            <p><strong>Art direction:</strong> polished blocky-stylized humanoids — rounded forms, expressive faces, oversized weapons, layered clothing. Built from real 3D geometry (no image substitutes), rig-ready hierarchy.</p>
+          </div>
+        </aside>
+
+        <!-- Stage -->
+        <main class="stage-wrap">
+          <div class="stage-head">
+            <div>
+              <div class="stage-kicker" id="stageKicker">Fighter 01 / 06</div>
+              <h2 class="stage-name" id="stageName">RIFT</h2>
+              <p class="stage-sub" id="stageSub">Riftblade · Purple / Black / Electric Blue</p>
+            </div>
+            <div class="view-btns" role="tablist" aria-label="Camera views">
+              <button data-view="front" class="view-btn active">Front</button>
+              <button data-view="side" class="view-btn">Side</button>
+              <button data-view="back" class="view-btn">Back</button>
+              <button data-view="hero" class="view-btn">¾ Hero</button>
+              <button data-view="weapon" class="view-btn weapon-btn">⚔ Weapon</button>
+              <button data-view="lineup" class="view-btn lineup-btn">⊞ Lineup</button>
+            </div>
+          </div>
+
+          <div class="canvas-shell" id="canvasShell">
+            <canvas id="scene"></canvas>
+            <div class="canvas-overlay top-left">
+              <span class="chip" id="poseChip">Pose · Weapon ready, facing forward</span>
+            </div>
+            <div class="canvas-overlay bottom-left">
+              <span class="chip dim">Drag to orbit · Scroll to zoom · Right-drag to pan</span>
+            </div>
+            <div class="canvas-overlay bottom-right">
+              <button id="turntableBtn" class="chip-btn">⟳ Turntable: Off</button>
+              <button id="resetBtn" class="chip-btn">⌂ Reset view</button>
+              <button id="exportBtn" class="chip-btn export-btn">⤓ Export GLB</button>
+            </div>
+            <div class="canvas-overlay top-right">
+              <span class="chip mono" id="viewLabel">FRONT · 0°</span>
+            </div>
+          </div>
+
+          <div class="stage-foot">
+            <div class="swatches" id="swatches"></div>
+            <div class="hint">Keys <kbd>1</kbd>–<kbd>6</kbd> fighters · <kbd>F</kbd>/<kbd>S</kbd>/<kbd>B</kbd> views · <kbd>W</kbd> weapon · <kbd>L</kbd> lineup · <kbd>T</kbd> turntable</div>
+          </div>
+        </main>
+
+        <!-- Details -->
+        <aside class="panel detail-panel">
+          <div class="panel-head">
+            <h2>Model Sheet</h2>
+            <span class="tag" id="detailTag">RIFT</span>
+          </div>
+          <div id="detailBody" class="detail-body"></div>
+        </aside>
+      </div>
+
+      <footer class="footer">
+        <span>Vanaclashx · Stage 01 — Character design &amp; 3D modeling. Animation, movement, maps and gameplay arrive in later stages.</span>
+        <span class="mono">Three.js · MeshStandard / Physical materials · Studio lighting</span>
+      </footer>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
