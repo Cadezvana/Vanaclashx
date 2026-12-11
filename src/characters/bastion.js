@@ -245,24 +245,11 @@ export function buildBastion() {
 
   /* --------------------------------------------------------- head/face */
   const face = makeHead(rig, M, {
-    mouth: 'flat', browTilt: 0.42, lidTilt: 0.02, eyeW: 0.1, eyeH: 0.075,
-    eyeSpread: 0.2, jawW: 1.02, jawD: 1.0, lidThick: 0.3, craniumTaper: 1.0,
+    mouth: 'flat', browTilt: 0.4, browThick: 0.072, eyeW: 0.098, eyeH: 0.078,
+    eyeSpread: 0.2, jawW: 1.0, jawD: 1.0, craniumTaper: 1.0,
   });
-  // heavy brow / squint shadow plates
-  [-1, 1].forEach((s) => {
-    put(face.group, rboxGeo(0.16, 0.045, 0.05, 0.015), M.lid, [s * 0.155, 0.09, 0.30], [0, 0, s * 0.2], 'heavyBrow');
-  });
-  // nose broken bridge
-  put(face.group, rboxGeo(0.09, 0.05, 0.05, 0.018), M.skin, [0, 0.02, 0.33], [0, 0, 0.12], 'noseBridge');
-  // stubble: jaw plates
-  put(face.group, rboxTaperGeo(0.3, 0.1, 0.05, 0.03, 0.6, 0.8), M.stubble, [0, -0.355, 0.27], [0.3, 0, 0], 'stubbleChin');
-  [-1, 1].forEach((s2) => {
-    put(face.group, rboxGeo(0.075, 0.19, 0.05, 0.02), M.stubble, [s2 * 0.19, -0.22, 0.265], [0.08, s2 * 0.3, s2 * 0.1], 'stubbleJaw');
-  });
-  // scar through the eyebrow and cheek
-  addMark(face.group, M.lip, 0.014, 0.17, [-0.12, 0.02, 0.31], [0, 0, 0.18]);
-  addMark(face.group, M.lip, 0.014, 0.1, [-0.13, -0.07, 0.31], [0, 0, -0.15]);
-  addMark(face.group, M.lip, 0.03, 0.012, [-0.14, -0.06, 0.31], [0, 0, 0], 0.014);
+  // single scar through the brow and cheek
+  addMark(face.group, M.stubble, 0.013, 0.135, [-0.128, -0.055, 0.276], [0, -0.18, 0.11], 0.013);
   // welded ear plate + bolt
   [-1, 1].forEach((s) => {
     put(face.group, rboxGeo(0.07, 0.16, 0.12, 0.025), M.steelDark, [s * 0.31, -0.04, 0], [0, 0, s * 0.1], 'earPlate');

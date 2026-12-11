@@ -73,6 +73,7 @@ export function buildFrost() {
     frostDust: MAT.glowBasic(0xe8faff),
     leather: MAT.leather(0x5b7288),
     eyeWhite: MAT.eyeWhite(),
+    brow: MAT.skin(0x4a6f8c, { roughness: 0.85 }),
     iris: MAT.energy(0x6cc8ff, { intensity: 0.85 }),
     pupil: new THREE.MeshStandardMaterial({ color: 0x0a1c2c, roughness: 0.16 }),
     catchlight: MAT.glowBasic(0xffffff),
@@ -245,13 +246,9 @@ export function buildFrost() {
 
   /* ------------------------------------------------------------- head */
   const face = makeHead(rig, M, {
-    mouth: 'smirk', browTilt: 0.34, lidTilt: 0.06, eyeW: 0.115, eyeH: 0.095,
-    eyeSpread: 0.215, jawW: 0.86, lidThick: 0.18, eyeliner: M.lash, eyelinerTilt: 0.3,
-    lid: M.lid, cheekbones: true,
+    mouth: 'smirk', browTilt: 0.3, eyeW: 0.115, eyeH: 0.1,
+    eyeSpread: 0.215, jawW: 0.86, browThick: 0.052,
   });
-  // frost mark on the left cheek
-  const frost = [[0.15, -0.05, 0.3], [0.19, -0.02, 0.29], [0.21, -0.09, 0.28], [0.17, -0.12, 0.29], [0.13, -0.1, 0.30]];
-  tube(face.group, M.frostMark, frost, 0.008, 16, 4, 'frostMark');
   // silver ear cuffs
   [-1, 1].forEach((s) => {
     put(face.group, torusGeo(0.038, 0.009, 5, 12), M.silver, [s * 0.3, -0.08, 0], [0, Math.PI / 2, 0], 'earCuff');

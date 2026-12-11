@@ -263,21 +263,12 @@ export function buildShade() {
 
   /* ------------------------------------------------------- head / hood */
   const face = makeHead(rig, M, {
-    mouth: 'flat', browTilt: 0.36, lidTilt: 0.02, eyeW: 0.115, eyeH: 0.1,
-    eyeSpread: 0.22, jawW: 0.86, lidThick: 0.24, lid: M.lid,
-  });
-  // glowing eye overlay (slitted, burning)
-  [-1, 1].forEach((s) => {
-    put(face.group, rboxGeo(0.15, 0.042, 0.02, 0.01), M.glow, [s * 0.135, 0.005, 0.318], [0, 0, 0], 'eyeGlow');
-    put(face.group, rboxGeo(0.062, 0.13, 0.02, 0.008), M.glowSoft, [s * 0.13, 0.0, 0.312], [0, 0, 0], 'eyeGlowHalo');
-    // sharp eyeliner wings
-    put(face.group, rboxGeo(0.1, 0.02, 0.02, 0.006), M.hair, [s * 0.19, 0.04, 0.31], [0, 0, s * 0.35], 'wingLiner');
+    mouth: 'flat', browTilt: 0.36, eyeW: 0.104, eyeH: 0.034, eyeTilt: 0.1,
+    eyeSpread: 0.225, jawW: 0.86, browThick: 0.06, browLift: 0.085, glowEyes: M.glow,
   });
   // cloth mask over nose/mouth
   put(face.group, rboxTaperGeo(0.4, 0.3, 0.1, 0.045, 1.12, 1.0), M.mask, [0, -0.255, 0.225], [0.1, 0, 0], 'faceMask');
-  put(face.group, rboxGeo(0.36, 0.03, 0.045, 0.012), M.lining, [-0.01, -0.185, 0.255], [0.1, 0, 0.16], 'maskFoldA');
-  put(face.group, rboxGeo(0.32, 0.025, 0.04, 0.01), M.lining, [0.01, -0.31, 0.245], [0.1, 0, -0.12], 'maskFoldB');
-  put(face.group, rboxGeo(0.3, 0.03, 0.03, 0.01), M.lining, [0, -0.16, 0.28], [0.1, 0, 0], 'maskSeam');
+  put(face.group, rboxGeo(0.31, 0.024, 0.028, 0.009), M.lining, [0, -0.17, 0.282], [0.1, 0, 0], 'maskSeam');
   put(face.group, rboxGeo(0.055, 0.05, 0.02, 0.006), M.glow, [0, -0.29, 0.29], [0.1, 0, 0], 'maskRune');
   for (const s of [-1, 1]) {
     tube(face.group, M.leatherStrap, [[s * 0.2, -0.2, 0.14], [s * 0.28, -0.14, 0.04], [s * 0.28, -0.12, -0.06]], 0.012, 10, 4, 'maskStrap');

@@ -4,7 +4,7 @@
  * and silhouette on top of these pivots.
  */
 import * as THREE from 'three';
-import { rboxGeo, rboxTaperGeo, sphereGeo, cylGeo, put, group, mesh, both, torusGeo } from './parts.js';
+import { rboxGeo, rboxTaperGeo, sphereGeo, cylGeo, put, group, mesh, both, torusGeo, tube } from './parts.js';
 
 export const DIMS = {
   hipY: 1.34,
@@ -136,8 +136,9 @@ export function makeHand(parent, side, mats, o = {}) {
 /* --------------------------------------------------------------- head */
 
 /**
- * Fully modeled head: skull volume, cheek/jaw structure, ears, lips, brows,
- * layered eyes with irises and catchlights. Expression is driven by tilt values.
+ * Simplified stylized head: two skin volumes, ears, a button nose, graphic
+ * eyes (white shape + iris + pupil + one highlight), bold brows and a single
+ * drawn mouth line. No lid/fold/lip plates — the read stays clean at a glance.
  */
 export function makeHead(rig, mats, o = {}) {
   const D = rig.d;
@@ -147,88 +148,78 @@ export function makeHead(rig, mats, o = {}) {
   const skin = mats.skin;
   const g = group(rig.head, [0, 0, 0], [0, 0, 0], 'headMesh');
 
-  // cranium + jaw: two volumes give a real face plane and a chin
-  put(g, rboxTaperGeo(w, h * 0.74, d, w * 0.3, o.craniumTaper ?? 0.94, 0.98), skin,
-    [0, h * 0.13, 0], [0, 0, 0], 'cranium');
-  put(g, rboxTaperGeo(w * (o.jawW ?? 0.84), h * 0.36, d * (o.jawD ?? 0.8), w * 0.22, 1.1, 1.02), skin,
-    [0, -h * 0.21, 0.012], [0, 0, 0], 'jaw');
-  put(g, rboxGeo(w * 0.24, h * 0.08, d * 0.13, 0.03), skin, [0, -h * 0.375, d * 0.3], [0.18, 0, 0], 'chin');
-  // ears
-  [-1, 1].forEach((s2) => {
-    put(g, rboxGeo(0.072, h * 0.19, d * 0.12, 0.026), skin, [s2 * (w / 2 + 0.005), -h * 0.04, -0.012], [0, 0, s2 * 0.14], 'ear');
-    put(g, rboxGeo(0.034, h * 0.1, d * 0.065, 0.013), mats.earInner || skin, [s2 * (w / 2 + 0.026), -h * 0.04, -0.008], [0, 0, s2 * 0.14], 'earInner');
+  // cranium + jaw: two volumes, no separate chin or cheek plates
+  put(g, rboxTaperGeo(w, h * 0.72, d, w * 0.3, o.craniumTaper ?? 0.95, 0.99), skin,
+    [0, h * 0.14, 0], [0, 0, 0], 'cranium');
+  put(g, rboxTaperGeo(w * (o.jawW ?? 0.88), h * 0.55, d * (o.jawD ?? 0.9), w * 0.24, 1.0, 0.68), skin,
+    [0, -h * 0.26, 0.012], [0, 0, 0], 'jaw');
+
+  // ears: one soft piece per side
+  [-1, 1].forEach((s) => {
+    put(g, rboxGeo(0.078, h * 0.19, d * 0.12, 0.03), skin,
+      [s * (w / 2 - 0.006), -h * 0.05, -0.016], [0, 0, s * 0.12], 'ear');
   });
 
-  // nose: bridge, tip and nostrils proud of the face plane
-  put(g, rboxTaperGeo(w * 0.1, h * 0.16, d * 0.09, 0.026, 1.55, 1.0), skin, [0, -h * 0.04, d * 0.452], [0.06, 0, 0], 'noseBridge');
-  put(g, sphereGeo(w * 0.058, 12, 10), skin, [0, -h * 0.118, d * 0.468], [0, 0, 0], 'noseTip');
-  [-1, 1].forEach((s2) => {
-    put(g, sphereGeo(w * 0.019, 8, 6), mats.nostril || mats.lip || skin, [s2 * w * 0.042, -h * 0.146, d * 0.472], [0, 0, 0], 'nostril');
-  });
+  // nose: a single soft button
+  const nose = put(g, sphereGeo(w * 0.05, 14, 12), skin, [0, -h * 0.128, d * 0.47], [0, 0, 0], 'nose');
+  nose.scale.set(1, 0.72, 0.5);
 
-  // brow ridge (subtle) and forehead plane
-  put(g, rboxGeo(w * 0.7, h * 0.032, 0.035, 0.014), skin, [0, h * 0.1, d * 0.455], [0.12, 0, 0], 'browRidge');
+  // brows and mouth default to a darkened skin tone so every face reads cleanly
+  const tint = (mul, hex, t) => new THREE.MeshStandardMaterial({
+    color: skin.color.clone().multiplyScalar(mul).lerp(new THREE.Color(hex), t),
+    roughness: 0.72,
+  });
+  const browMat = mats.brow || tint(0.3, 0x241a18, 0.35);
 
   const face = { eyes: [], pupils: [], brows: [], mouth: null };
-  const eyeY = h * 0.005;
-  const eyeX = w * (o.eyeSpread ?? 0.235);
-  const socketMat = mats.socket || new THREE.MeshStandardMaterial({ color: skin.color.clone().multiplyScalar(0.72), roughness: 0.7 });
-  const eyeW = o.eyeW ?? w * 0.19;
-  const eyeH = o.eyeH ?? h * 0.19;
+  const eyeY = h * 0.012;
+  const eyeX = w * (o.eyeSpread ?? 0.23);
+  const eyeW = o.eyeW ?? w * 0.2;
+  const eyeH = o.eyeH ?? h * 0.2;
+  const eyeZ = d * 0.455;
 
-  [-1, 1].forEach((s, i) => {
-    const socket = group(g, [s * eyeX, eyeY, d * 0.445], [0, s * 0.1, 0], 'eyeSocket');
-    // eye socket recess
-    put(socket, rboxGeo(eyeW * 1.32, eyeH * 1.34, 0.07, 0.03), socketMat, [0, 0, -0.012], [0, 0, 0], 'socket');
-    const eye = put(socket, rboxGeo(eyeW, eyeH, 0.07, 0.03), mats.eyeWhite || mats.skin, [0, 0, 0.026], [0, 0, 0], 'eye');
-    const iris = put(socket, sphereGeo(eyeH * 0.38, 14, 12), mats.iris, [0, 0, 0.058], [0, 0, 0], 'iris');
-    iris.scale.set(1, 1, 0.5);
-    const pupil = put(socket, sphereGeo(eyeH * 0.18, 12, 10), mats.pupil || mats.irisDark, [0, 0, 0.072], [0, 0, 0], 'pupil');
-    pupil.scale.set(1, 1, 0.5);
-    put(socket, sphereGeo(eyeH * 0.08, 8, 8), mats.catchlight, [eyeW * 0.16, eyeH * 0.17, 0.082], [0, 0, 0], 'catchlight');
-    // eyelid / lash line
-    const lid = put(socket, rboxGeo(eyeW * 1.12, eyeH * (o.lidThick ?? 0.19), 0.05, 0.018), mats.lid || mats.hairAccent || mats.skin,
-      [0, eyeH * 0.54, 0.045], [0, 0, s * (o.lidTilt ?? 0.06)], 'upperLid');
-    // brow
-    const brow = put(g, rboxGeo(eyeW * 1.15, h * 0.05, 0.05, 0.018), mats.brow || mats.skin,
-      [s * eyeX, eyeY + h * 0.155, d * 0.472], [0, 0, s * (o.browTilt ?? 0.16)], 'brow');
-    face.eyes.push(eye);
-    face.pupils.push(pupil);
-    face.brows.push(brow);
-    face.lids = face.lids || [];
-    face.lids.push(lid);
-    if (o.eyeliner) {
-      put(socket, rboxGeo(eyeW * 1.24, 0.013, 0.02, 0.006), o.eyeliner, [0, eyeH * 0.68, 0.058], [0, 0, s * (o.eyelinerTilt ?? 0.16)], 'eyeliner');
+  [-1, 1].forEach((s) => {
+    const eyeRig = group(g, [s * eyeX, eyeY, eyeZ], [0, s * (o.eyeTilt ?? 0.06), 0], 'eyeSocket');
+    const glow = o.glowEyes;
+    const eye = put(eyeRig, rboxGeo(eyeW, eyeH, 0.055, Math.min(eyeW, eyeH) * 0.3),
+      glow || mats.eyeWhite || mats.skin, [0, 0, 0], [0, 0, 0], 'eye');
+    if (!glow) {
+      const iris = put(eyeRig, sphereGeo(eyeH * 0.34, 16, 12), mats.iris, [0, 0, 0.03], [0, 0, 0], 'iris');
+      iris.scale.set(1, 1, 0.34);
+      const pupil = put(eyeRig, sphereGeo(eyeH * 0.17, 12, 10), mats.pupil || mats.irisDark, [0, 0, 0.046], [0, 0, 0], 'pupil');
+      pupil.scale.set(1, 1, 0.26);
+      face.pupils.push(pupil);
+      put(eyeRig, sphereGeo(eyeH * 0.08, 8, 8), mats.catchlight, [eyeW * 0.1, eyeH * 0.14, 0.052], [0, 0, 0], 'catchlight');
     }
+
+    const brow = put(g, rboxGeo(eyeW * 1.2, h * (o.browThick ?? 0.072), 0.05, 0.024),
+      browMat, [s * eyeX, eyeY + h * (o.browLift ?? 0.118), d * 0.462], [0, 0, s * (o.browTilt ?? 0.16)], 'brow');
+
+    face.eyes.push(eye);
+    face.brows.push(brow);
   });
 
-  // mouth: sculpted lips with a real smile curve
-  const mouthY = -h * 0.225;
-  const mouth = group(g, [0, mouthY, d * 0.468], [0.04, 0, 0], 'mouth');
-  const mMat = mats.lip || mats.mouthDark || mats.skin;
-  const dark = mats.mouthDark || mMat;
-  const lipW = w * (o.mouthW ?? 0.23);
-  const corner = group(mouth, [0, 0.004, 0.012], [0, 0, 0], 'smile');
-  const lift = o.mouth === 'flat' ? 0.0 : 0.026;
-  put(mouth, rboxGeo(lipW, 0.026, 0.032, 0.011), mMat, [0, 0.016, 0.004], [0, 0, 0], 'upperLip');
-  put(mouth, rboxGeo(lipW * 0.82, 0.042, 0.042, 0.016), mMat, [0, -0.024, 0.012], [0, 0, 0], 'lowerLip');
-  // dark smile line, three segments
-  put(mouth, rboxGeo(lipW * 0.52, 0.011, 0.02, 0.004), dark, [0, 0.0, 0.028], [0, 0, 0], 'lipLineMid');
-  [-1, 1].forEach((s2) => {
-    put(mouth, rboxGeo(lipW * 0.3, 0.011, 0.02, 0.004), dark, [s2 * lipW * 0.39, lift, 0.026], [0, 0, s2 * 0.42], 'lipLineCorner');
-  });
-  if (o.mouth === 'grin') {
-    const open = put(mouth, sphereGeo(1, 14, 10), dark, [0, -0.014, 0.026], [0, 0, 0], 'mouthOpen');
-    open.scale.set(lipW * 0.5, 0.033, 0.018);
-    const teeth = put(mouth, sphereGeo(1, 14, 10), mats.teeth || mats.eyeWhite, [0, 0.012, 0.038], [0, 0, 0], 'teeth');
-    teeth.scale.set(lipW * 0.46, 0.014, 0.01);
-    if (o.fang) put(mouth, rboxGeo(0.02, 0.034, 0.02, 0.007), mats.teeth || mats.eyeWhite, [lipW * 0.3, 0.002, 0.038], [0, 0, 0.1], 'fang');
-    const tongue = put(mouth, sphereGeo(1, 10, 8), mats.tongue || mMat, [0, -0.036, 0.028], [0, 0, 0], 'tongue');
-    tongue.scale.set(lipW * 0.26, 0.016, 0.012);
+  // mouth: one drawn line, with an optional fang
+  const mouthY = -h * 0.235;
+  const mouth = group(g, [0, mouthY, d * 0.452], [0.04, 0, 0], 'mouth');
+  const dark = mats.mouthDark || tint(0.34, 0x6d2f36, 0.42);
+  const lipW = w * (o.mouthW ?? 0.25);
+  const style = o.mouth || 'flat';
+
+  const asym = style === 'smirk' ? 0.019 : 0;
+  const lift = style === 'grin' ? 0.013 : 0.009;
+  tube(mouth, dark, [
+    [-lipW * 0.5, lift, 0],
+    [-lipW * 0.26, 0.0, 0.004],
+    [lipW * 0.26, 0.001 + asym * 0.6, 0.004],
+    [lipW * 0.5, lift + asym, 0],
+  ], 0.0115, 20, 6, 'mouthLine');
+
+  if (o.fang) {
+    put(mouth, rboxTaperGeo(0.019, h * 0.038, 0.022, 0.005, 1.0, 0.22), mats.teeth || mats.eyeWhite,
+      [lipW * 0.2, -h * 0.012, 0.004], [0, 0, 0.1], 'fang');
   }
-  if (o.mouth === 'smirk') {
-    put(mouth, rboxGeo(0.038, 0.026, 0.028, 0.01), mMat, [lipW * 0.52, 0.036, 0.006], [0, 0, 0.4], 'mouthCornerUp');
-  }
+
   face.mouth = mouth;
   face.group = g;
   face.eyeW = eyeW;

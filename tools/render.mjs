@@ -48,7 +48,9 @@ function shade(mesh, n, out) {
   const em = m.emissive ? [m.emissive.r * (m.emissiveIntensity || 1), m.emissive.g * (m.emissiveIntensity || 1), m.emissive.b * (m.emissiveIntensity || 1)] : [0, 0, 0];
   const emissiveOnly = m.type === 'MeshBasicMaterial';
   let r = 0, g = 0, b = 0;
-  if (!emissiveOnly) {
+  if (emissiveOnly) {
+    r = base[0]; g = base[1]; b = base[2];
+  } else {
     for (const L of lights) {
       const d = Math.max(0, n.dot(L.dir));
       const wrap = 0.22 + 0.78 * d;
@@ -182,6 +184,18 @@ for (const build of BUILDERS) {
     const file = path.join(OUT, `${name}_${vw.key}.png`);
     fs.writeFileSync(file, PNG.sync.write(png));
     console.log('wrote', file);
+  }
+  // face close-up (head volume only)
+  if (only === 'all' || only === 'face') {
+    const head = res.root.getObjectByName('headMesh');
+    if (head) {
+      const hbox = new THREE.Box3().setFromObject(head);
+      const { camera } = renderView(res.root, -0.14, 0.04, 1.22, hbox);
+      const png = rasterize(res.root, camera);
+      const file = path.join(OUT, `${name}_face.png`);
+      fs.writeFileSync(file, PNG.sync.write(png));
+      console.log('wrote', file);
+    }
   }
   // weapon close-up
   if (only === 'all' || only === 'weapon') {

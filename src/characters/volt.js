@@ -206,14 +206,9 @@ export function buildVolt() {
 
   /* ------------------------------------------------------------- head */
   const face = makeHead(rig, M, {
-    mouth: 'grin', fang: true, browTilt: 0.1, lidTilt: -0.06, eyeW: 0.115, eyeH: 0.12,
-    eyeSpread: 0.22, jawW: 0.88, jawD: 0.95, lidThick: 0.22,
+    mouth: 'grin', fang: true, browTilt: 0.12, eyeW: 0.118, eyeH: 0.125,
+    eyeSpread: 0.22, jawW: 0.88, jawD: 0.95, browThick: 0.056,
   });
-  // freckles
-  for (let i = 0; i < 7; i++) {
-    const a = i * 1.7;
-    addMark(face.group, M.skin, 0.012, 0.012, [Math.cos(a) * 0.16, -0.03 + Math.sin(a) * 0.03, 0.29], [0, 0, 0], 0.01);
-  }
   // ear bolts
   [-1, 1].forEach((s) => {
     const b = put(face.group, boltGeo(0.14, 0.015), M.chrome, [s * 0.32, -0.03, 0.02], [0, s * Math.PI / 2, 0], 'earBolt');

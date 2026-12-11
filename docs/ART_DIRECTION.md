@@ -24,9 +24,10 @@ are designed to hold up in an inspectable 3/4 close-up.
 
 Every character model contains:
 
-- a modeled skull + jaw + chin, cheek volume, ears, nose with nostrils, brow
-  ridge, eyes (white, iris, pupil, catchlight, lid, lash/liner), sculpted lips
-  and brows;
+- a simplified modeled head: one cranium volume, one tapered jaw, single-piece
+  ears, a soft button nose, graphic eyes (white shape + iris + pupil + one
+  highlight), bold brows and a single drawn mouth line. No lid, lash, socket or
+  lip plates — the face stays legible at thumbnail size and in profile;
 - individualized hair: base mass, silhouette-defining strands or shards,
   fringe, sideburns/nape, accessories;
 - torso with individualized clothing layers and closure details;
@@ -92,6 +93,11 @@ metal and one emissive accent, with a supporting mid-tone so forms separate.
 
 - **Do** vary proportions aggressively between characters.
 - **Do** keep faces readable with clear light/dark separation around the eyes.
+- **Do** build faces from few, confident shapes: two skull volumes, one nose,
+  one eye shape per side, one brow, one mouth line. Character identity comes from
+  brows, mouth curve and headwear — not from stacked micro-detail.
+- **Don't** add eyelid plates, lash strips, brows-as-slabs, lip volumes, nostrils
+  or freckle speckle. If a feature needs more than one shape, cut it.
 - **Do** add layered hardware: rivets, stitching, buckles, vents, cables.
 - **Do** keep emissive areas small and meaningful.
 - **Don't** reuse one body with different accessories.

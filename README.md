@@ -134,6 +134,12 @@ Offline CPU-raster QA contact sheet (front / side / back / hero per fighter). It
 silhouette, proportion and palette only — it ignores transparency, metalness and bloom, so the
 real app is always the reference for material quality.
 
+![Face study](docs/preview/faces.png)
+
+Faces are built from few, confident shapes — two skull volumes, one button nose, one eye shape per
+side (white + iris + pupil + single highlight), one bold brow, one drawn mouth line. Identity comes
+from brow angle, mouth curve and headwear, not from stacked micro-detail.
+
 ## Stage scope
 
 Included: character design, 3D modeling, weapons, materials, presentation and

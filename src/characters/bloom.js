@@ -233,19 +233,14 @@ export function buildBloom() {
 
   /* ------------------------------------------------------------- head */
   const face = makeHead(rig, M, {
-    mouth: 'grin', browTilt: -0.06, lidTilt: -0.14, eyeW: 0.12, eyeH: 0.125,
-    eyeSpread: 0.225, jawW: 0.9, lidThick: 0.18, eyeliner: M.eyeLash, eyelinerTilt: 0.3,
-    lid: M.lid,
+    mouth: 'grin', browTilt: -0.05, eyeW: 0.12, eyeH: 0.13,
+    eyeSpread: 0.225, jawW: 0.9, browThick: 0.05,
   });
-  // blush + freckles
-  [-1, 1].forEach((s) => {
-    put(face.group, sphereGeo(0.04, 12, 10), M.blush, [s * 0.18, -0.1, 0.288], [0, 0, 0], 'blush')
-      .scale.set(1.1, 0.42, 0.22);
+  // two soft blush patches, nothing else on the face
+  [-1, 1].forEach((s2) => {
+    const b = put(face.group, sphereGeo(0.04, 12, 10), M.blush, [s2 * 0.175, -0.085, 0.256], [0, -s2 * 0.3, 0], 'blush');
+    b.scale.set(1.0, 0.42, 0.12);
   });
-  for (let i = 0; i < 9; i++) {
-    const a = i * 2.3;
-    addMark(face.group, M.brow, 0.011, 0.011, [Math.cos(a) * 0.15, -0.1 + Math.sin(a) * 0.025, 0.29], [0, 0, 0], 0.008);
-  }
   // flower behind the ear
   blossom(rr(face.group), M, 1.2, { pos: [0.3, 0.04, 0.06], rot: [0, Math.PI / 2, 0.4], petals: 6, leaves: true });
 

@@ -216,12 +216,9 @@ export function buildRift() {
 
   /* ------------------------------------------------------------- head */
   const face = makeHead(rig, M, {
-    mouth: 'smirk', browTilt: 0.24, lidTilt: 0.12, eyeW: 0.115, eyeH: 0.115,
-    eyeSpread: 0.23, jawW: 0.82, lidThick: 0.2, eyeliner: M.jacketDark,
+    mouth: 'smirk', browTilt: 0.26, eyeW: 0.115, eyeH: 0.115,
+    eyeSpread: 0.23, jawW: 0.82, browThick: 0.058,
   });
-  // cheek scar + beauty mark
-  addMark(face.group, M.jacketDark, 0.012, 0.1, [0.14, -0.09, 0.29], [0, 0, 0.4]);
-  addMark(face.group, M.jacketDark, 0.016, 0.016, [-0.15, -0.1, 0.29]);
   // ear cuff + hoop
   [-1, 1].forEach((s) => {
     put(face.group, torusGeo(0.035, 0.008, 5, 12), M.earring, [s * 0.315, -0.05, 0], [0, Math.PI / 2, 0], 'earCuff');
